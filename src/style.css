@@ -96,3 +96,41 @@
 }
 
 @media(max-width:760px){.site-header{height:70px;padding:0 20px}.brand-mark{font-size:30px}.brand-name{font-size:18px}.brand-tag{font-size:8px}.menu-toggle{display:block}.nav{display:none;position:absolute;top:70px;left:0;right:0;background:#071226;padding:20px;flex-direction:column;align-items:stretch;gap:20px}.nav.open{display:flex}.nav .nav-cta{text-align:center}.hero{min-height:720px;height:auto;padding-top:130px}.earth{width:180vw;height:90vw;left:-40%;bottom:-17%}.eyebrow{font-size:8px;letter-spacing:1.7px}h1{font-size:clamp(51px,13vw,82px)}.motto{font-size:16px}.intro{font-size:13px}.counter-line strong{font-size:32px}.open-line{font-size:8px;letter-spacing:1.5px;line-height:1.8}.section{padding:75px 22px}.petition-section,.about-section{grid-template-columns:1fr;gap:35px}.section h2{font-size:58px}.petition-form{padding:27px 22px}.global-section h2{font-size:58px}footer{padding:24px 20px;gap:15px;flex-wrap:wrap}footer span{order:3;width:100%;text-align:center}.desktop{display:none}}
+
+
+/* Cloudflare Turnstile: keep the existing form layout, including on narrow screens. */
+.turnstile-check {
+  margin: 0 0 16px;
+  min-width: 0;
+}
+#turnstile-widget {
+  min-height: 65px;
+  max-width: 100%;
+}
+#turnstile-status {
+  margin: 5px 0 0;
+  color: #53647b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+#turnstile-status:empty {
+  display: none;
+}
+#turnstile-retry {
+  margin-top: 6px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #1766a8;
+  text-decoration: underline;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+#turnstile-retry:focus-visible {
+  outline: 2px solid #238ce9;
+  outline-offset: 3px;
+}
+.submit-button:disabled {
+  cursor: not-allowed;
+}

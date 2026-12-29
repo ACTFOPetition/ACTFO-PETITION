@@ -59,7 +59,12 @@ app.innerHTML = `
         <label for="country">Country or territory</label>
         <input id="country" name="country" autocomplete="country-name" maxlength="100" required placeholder="Where are you signing from?">
         <label class="consent"><input type="checkbox" id="consent" required><span>I support the message of this petition and agree to submit my signature.</span></label>
-        <button class="submit-button" type="submit"><span>SUBMIT MY SIGNATURE</span><span>→</span></button>
+        <div class="turnstile-check">
+          <div id="turnstile-widget"></div>
+          <p id="turnstile-status" role="status" aria-live="polite">Loading security check…</p>
+          <button id="turnstile-retry" type="button" hidden>Retry security check</button>
+        </div>
+        <button class="submit-button" type="submit" disabled><span>SUBMIT MY SIGNATURE</span><span>→</span></button>
         <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
         <p class="form-footnote">One signature per email address. Your email will not be displayed publicly.</p>
       </form>
@@ -103,6 +108,120 @@ const form = document.querySelector<HTMLFormElement>("#petition-form")!;
 const message = document.querySelector<HTMLElement>("#form-message")!;
 const submitButton = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
 
+// Public site key only. The secret is available exclusively to the server function.
+const turnstileSiteKey = "0x4AAAAAAHHo4LpQzA6kMFu7";
+const turnstileAction = "sign_petition";
+type TurnstileApi = {
+  render: (container: HTMLElement, options: {
+    sitekey: string;
+    action: string;
+    theme: "dark";
+    size: "flexible" | "compact";
+    "response-field": boolean;
+    callback: (token: string) => void;
+    "expired-callback": () => void;
+    "timeout-callback": () => void;
+    "error-callback": () => void;
+  }) => string;
+  reset: (id: string) => void;
+};
+const widget = document.querySelector<HTMLElement>("#turnstile-widget")!;
+const securityStatus = document.querySelector<HTMLElement>("#turnstile-status")!;
+const retryButton = document.querySelector<HTMLButtonElement>("#turnstile-retry")!;
+const getTurnstile = () => (window as Window & { turnstile?: TurnstileApi }).turnstile;
+let widgetId: string | undefined;
+let turnstileToken = "";
+let submitting = false;
+let loadingWidget = false;
+
+function updateSubmitButton() {
+  submitButton.disabled = submitting || !turnstileToken;
+}
+
+function invalidateVerification(text: string, retry = false) {
+  turnstileToken = "";
+  securityStatus.textContent = text;
+  retryButton.hidden = !retry;
+  updateSubmitButton();
+}
+
+function renderVerification() {
+  const turnstile = getTurnstile();
+  if (!turnstile) {
+    invalidateVerification("Security check could not load. Please retry.", true);
+    return;
+  }
+  try {
+    invalidateVerification("Complete the security check to sign.");
+    widgetId = turnstile.render(widget, {
+      sitekey: turnstileSiteKey,
+      action: turnstileAction,
+      theme: "dark",
+      size: widget.clientWidth >= 300 ? "flexible" : "compact",
+      "response-field": false,
+      callback: (token) => {
+        turnstileToken = token;
+        securityStatus.textContent = "";
+        retryButton.hidden = true;
+        updateSubmitButton();
+      },
+      "expired-callback": () => invalidateVerification("Security check expired. Please retry.", true),
+      "timeout-callback": () => invalidateVerification("Security check timed out. Please retry.", true),
+      "error-callback": () => invalidateVerification("Security check failed. Please retry.", true)
+    });
+  } catch {
+    invalidateVerification("Security check could not start. Please reload the page.", true);
+  }
+}
+
+function loadVerification() {
+  if (loadingWidget) return;
+  if (getTurnstile()) {
+    renderVerification();
+    return;
+  }
+  loadingWidget = true;
+  invalidateVerification("Loading security check…");
+  const script = document.createElement("script");
+  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.async = true;
+  let settled = false;
+  const finish = (loaded: boolean) => {
+    if (settled) return;
+    settled = true;
+    window.clearTimeout(timer);
+    loadingWidget = false;
+    if (loaded) renderVerification();
+    else {
+      script.remove();
+      invalidateVerification("Security check could not load. Please retry or check your connection.", true);
+    }
+  };
+  const timer = window.setTimeout(() => finish(false), 15000);
+  script.onload = () => finish(true);
+  script.onerror = () => finish(false);
+  document.head.appendChild(script);
+}
+
+function resetVerification() {
+  invalidateVerification("Completing a new security check…");
+  const turnstile = getTurnstile();
+  if (turnstile && widgetId !== undefined) {
+    try {
+      turnstile.reset(widgetId);
+    } catch {
+      invalidateVerification("Security check could not restart. Please reload the page.", true);
+    }
+  } else {
+    loadVerification();
+  }
+}
+
+retryButton.addEventListener("click", () => {
+  if (!submitting) resetVerification();
+});
+loadVerification();
+
 function displayCount(value: number) {
   const safe = Math.max(0, Number(value) || 0);
   const formatted = new Intl.NumberFormat("en-US").format(safe);
@@ -126,16 +245,24 @@ loadCount();
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (submitting) return;
   message.textContent = "";
   message.className = "form-message";
-  submitButton.disabled = true;
+  if (!turnstileToken) {
+    message.textContent = "Please complete the security check.";
+    message.classList.add("error");
+    return;
+  }
+  submitting = true;
+  updateSubmitButton();
   submitButton.innerHTML = "<span>SUBMITTING…</span><span>↗</span>";
 
   const payload = {
     full_name: (form.elements.namedItem("full_name") as HTMLInputElement).value,
     email: (form.elements.namedItem("email") as HTMLInputElement).value,
     country: (form.elements.namedItem("country") as HTMLInputElement).value,
-    consent: (document.querySelector<HTMLInputElement>("#consent")!).checked
+    consent: (document.querySelector<HTMLInputElement>("#consent")!).checked,
+    turnstileToken
   };
 
   try {
@@ -155,8 +282,10 @@ form.addEventListener("submit", async (event) => {
     message.textContent = error instanceof Error ? error.message : "Could not submit your signature.";
     message.classList.add("error");
   } finally {
-    submitButton.disabled = false;
+    submitting = false;
     submitButton.innerHTML = "<span>SUBMIT MY SIGNATURE</span><span>→</span>";
+    // Tokens are single-use: a new challenge is needed even after a failed request.
+    resetVerification();
   }
 });
 
