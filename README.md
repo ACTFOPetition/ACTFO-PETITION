@@ -52,3 +52,5 @@ The browser never receives the Supabase service role key. The public site can su
 
 ## Before opening the petition publicly
 Submit a test signature, then try the same email address again. The second attempt should be rejected. Check that the public counter increases only once. Also add an appropriate privacy notice and contact information for the petition operator.
+
+<!-- Redeploy after Supabase configuration update -->
