@@ -26,8 +26,10 @@ export const handler: Handler = async (event) => {
 
     if (error?.code === "23505")
       return json(409, { error: "This email address has already signed the petition." });
-    if (error)
-      return json(500, { error: "Your signature could not be saved. Please try again." });
+    if (error) {
+  console.error("Supabase insert failed:", error.code);
+  return json(500, { error: "Your signature could not be saved. Please try again." });
+}
 
     const { count } = await supabaseAdmin()
       .from("signatures")
