@@ -31,7 +31,8 @@ app.innerHTML = `
         <p class="eyebrow"><span></span> A GLOBAL CALL FOR COMMON SENSE <span></span></p>
         <h1>AMERICA,<br><em>CHILL THE FUCK OUT.</em></h1>
         <p class="motto"><span></span> One Planet. One Message. <span></span></p>
-        <p class="intro">A global petition calling for restraint, diplomacy<br class="desktop"> and international cooperation.</p>
+        <p class="intro">A global petition calling on President Donald Trump to choose diplomacy over confrontation, cooperation over conflict, and peace over escalation.</p>
+        <p class="intro intro-emphasis">In other words, Mr. President: Chill the fuck out.</p>
         <div class="counter-wrap">
           <div class="counter-line"><span class="pen-icon">✍</span><strong id="count">—</strong><span>signatures</span></div>
           <div class="progress-row"><div class="progress"><span id="progress-fill"></span></div><small>1,000,000 goal</small></div>
@@ -76,7 +77,23 @@ app.innerHTML = `
       <p>ACTFO — America, Chill the Fuck Out — is a public call for restraint, responsibility and international cooperation. The message is direct by design: decisions made by governments affect people everywhere. The world needs dialogue, not unnecessary escalation.</p>
     </section>
   </main>
-  <footer><a class="footer-brand" href="#home">ACTFO</a><span>ONE PLANET. ONE MESSAGE.</span><a href="#petition">SIGN THE PETITION ↑</a></footer>
+  <footer>
+    <a class="footer-brand" href="#home">ACTFO</a>
+    <span>ONE PLANET. ONE MESSAGE.</span>
+    <a href="#petition">SIGN THE PETITION ↑</a>
+    <div class="footer-details">
+      <section class="footer-contact" aria-labelledby="footer-contact-heading">
+        <h2 id="footer-contact-heading">Contact us</h2>
+        <p>Questions, feedback or media inquiries? Get in touch with us.</p>
+        <a class="footer-email" href="mailto:AmericaChillTheFuckOut@protonmail.com">AmericaChillTheFuckOut@protonmail.com</a>
+      </section>
+      <section aria-labelledby="footer-support-heading">
+        <h2 id="footer-support-heading">Support ACTFO</h2>
+        <p>Voluntary contributions are welcome.</p>
+        <a class="footer-donate" href="https://paypal.me/ACTFO" target="_blank" rel="noopener">Donate with PayPal</a>
+      </section>
+    </div>
+  </footer>
 `;
 
 const countEl = document.querySelector<HTMLElement>("#count")!;
