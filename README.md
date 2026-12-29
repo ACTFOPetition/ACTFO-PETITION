@@ -1,54 +1,54 @@
 # ACTFO — America, Chill the Fuck Out
 
-This source project preserves the ACTFO website design and connects the petition form and live counter to Supabase through private Netlify Functions.
+A responsive petition website built with Vite, Netlify Functions and Supabase.
 
 ## Included
+- Responsive ACTFO landing page and petition form.
+- Full name, email address, country/territory and consent fields.
+- One signature per normalized email address (enforced by a database unique index).
+- Public signature counter without exposing signatories or email addresses.
+- Private Supabase access through Netlify Functions.
+- Success, duplicate-email and validation messages.
 
-- Existing ACTFO pages, branding, fonts and Earth artwork.
-- Petition form with name, email address, country/territory and consent.
-- One signature per normalized email address (case-insensitive).
-- Private signature storage; email addresses are not exposed through public table access.
-- Live signature count from Supabase.
-- The 100,000,000 goal is a milestone, not a cap: the progress meter continues beyond it.
-- Netlify Functions in `netlify/functions/`.
-- Supabase setup/migration SQL in `supabase/schema.sql`.
+## 1. Supabase setup
+1. Open your Supabase project.
+2. Go to **SQL Editor** and create a new query.
+3. Copy the full contents of `supabase/schema.sql` into the editor.
+4. Click **Run**.
+5. Open **Project Settings → API Keys** (or **API**) and copy:
+   - Project URL
+   - `service_role` / secret key
 
-## Supabase setup
+The service role key is secret. Do not share it or add it to frontend code.
 
-The guided setup already created `public.signatures` with these columns: `id`, `full_name`, `email`, `country`, `created_at`.
+## 2. Netlify environment variables
+In Netlify, open the ACTFO site and go to **Site configuration → Environment variables**.
+Add these two variables:
 
-1. In Supabase, open **SQL Editor**.
-2. Open `supabase/schema.sql` from this ZIP, copy all its contents, paste into a new SQL query and click **Run**.
-3. This adds a case-insensitive unique email index and removes the public insert/read policies created in the earlier setup. It keeps the table private.
+| Name | Value |
+|---|---|
+| `SUPABASE_URL` | Your Supabase Project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | Your Supabase service role/secret key |
 
-The form does **not** send email verification, as requested. It prevents reuse of the same email address, but cannot prove that each signature represents a unique human. A person could submit multiple different email addresses.
+Save the variables and trigger a new deploy.
 
-## Netlify environment variables
-
-In the Netlify site settings, add these environment variables:
-
-- `SUPABASE_URL` = the Project URL shown in Supabase.
-- `SUPABASE_SECRET_KEY` = the Supabase **Secret key** (`sb_secret_...`) from Project Settings → API Keys.
-
-Keep the secret key private. Never put it in browser code, GitHub source, or a variable beginning with `VITE_`. The code also accepts the older `SUPABASE_SERVICE_ROLE_KEY` variable name if you already configured that.
-
-After adding environment variables, trigger a new production deploy.
-
-## Deploy
-
-This is a source ZIP, not a prebuilt static-site ZIP. Netlify must build the project and package its Functions.
-
-- Node.js 24
-- Build command: `vite build`
-- Publish directory: `dist/client`
+## 3. Deploy through GitHub
+This project is configured for Netlify:
+- Build command: `npm run build`
+- Publish directory: `dist`
 - Functions directory: `netlify/functions`
 
-Deploy through a connected Git repository or the Netlify CLI. Do not upload this source ZIP as if it were the finished `dist` folder.
+Upload these project files to the GitHub repository connected to Netlify. Netlify will build and publish automatically after the commit.
 
-## Privacy and abuse prevention
+## 4. Local preview (optional)
+Requires Node.js:
+```bash
+npm install
+npm run dev
+```
 
-- Email addresses are stored privately and are not returned by the public functions.
-- No email verification is performed.
-- The form includes a basic honeypot, but production abuse protection/rate limiting should be added before broad promotion.
-- Publish a complete privacy notice identifying the data controller, purpose, legal basis, retention period and contact details.
-- Do not announce that the petition is accepting live signatures until a real submission and duplicate-email test have both succeeded.
+## Important security note
+The browser never receives the Supabase service role key. The public site can submit a signature and read only the total count through Netlify Functions. Individual names, countries and email addresses are not exposed through a public table policy.
+
+## Before opening the petition publicly
+Submit a test signature, then try the same email address again. The second attempt should be rejected. Check that the public counter increases only once. Also add an appropriate privacy notice and contact information for the petition operator.
