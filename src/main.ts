@@ -32,7 +32,7 @@ app.innerHTML = `
         <h1>AMERICA,<br><em>CHILL THE FUCK OUT.</em></h1>
         <p class="motto"><span></span> One Planet. One Message. <span></span></p>
         <p class="intro">A global petition calling on President Donald Trump to choose diplomacy over confrontation, cooperation over conflict, and peace over escalation.</p>
-        <p class="intro intro-emphasis">In other words, Mr. President: Chill the fuck out.</p>
+        <p class="intro intro-emphasis">In other words, Mr. President: Chill the fuck out — or just fuck off.</p>
         <div class="counter-wrap">
           <div class="counter-line"><span class="pen-icon">✍</span><strong id="count">—</strong><span>signatures</span></div>
           <div class="progress-row"><div class="progress"><span id="progress-fill"></span></div><small>1,000,000 goal</small></div>
